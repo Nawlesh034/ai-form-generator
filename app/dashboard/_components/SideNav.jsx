@@ -1,5 +1,4 @@
 "use client"
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { db } from '@/config';
 import { JsonForms } from '@/config/schema';
@@ -11,6 +10,7 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { extractJson } from '@/lib/utils'
 import { FREE_FORM_LIMIT } from '@/app/_data/PricingPlan'
+import CreateForm from '@/app/_components/CreateForm'
 
 export default function SideNav({ onNavigate,onClose }) {
     const menuList=[
@@ -141,10 +141,10 @@ export default function SideNav({ onNavigate,onClose }) {
 
       {/* Bottom Section */}
       <div className="mt-6 border-t pt-5">
-        <Button className="w-full">
-          <Plus size={18} className="mr-2" />
-          Create Form
-        </Button>
+        <CreateForm />
+        <p className="mt-2 text-center text-xs text-gray-500">
+          Voice shortcut: <kbd className="rounded border bg-gray-50 px-1 py-0.5 font-mono">Alt</kbd> + <kbd className="rounded border bg-gray-50 px-1 py-0.5 font-mono">Shift</kbd> + <kbd className="rounded border bg-gray-50 px-1 py-0.5 font-mono">V</kbd>
+        </p>
 
         <div className="mt-5">
           <Progress value={Percentage} />

@@ -17,7 +17,7 @@ const PROMPT_TEMPLATE = `Please provide a form in JSON format based on the follo
   - **fieldLabel**: The label text to display above or beside the field (e.g., "First Name", "Email Address", "Gender").
   - **placeholder**: The placeholder text for the input field (e.g., "Enter your first name", "Enter your email address").
   - **fieldType**: The type of input field (e.g., "text", "email", "date", "select").
-  - **required**: Whether the field is mandatory (true or false).
+  - **required**: Whether the field is mandatory (true or false). Include this property on every field. Make fields required by default unless the user explicitly asks for an optional question.
   - **options**: (Optional) Only for fields of type "select". This should be an array of options for the user to choose from (e.g., ["Male", "Female", "Other"]).
 
 ### Example Format:

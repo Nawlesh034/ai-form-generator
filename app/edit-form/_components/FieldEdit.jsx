@@ -1,6 +1,6 @@
 "use Client"
 import { Edit, Trash } from 'lucide-react'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
     Popover,
     PopoverContent,
@@ -9,11 +9,19 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import ConfirmDeleteDialog from '@/components/ConfirmDeleteDialog'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 
 
 function FieldEdit({defaultValue,onUpdate,deleteField}) {
     const[label,setLabel]=useState(defaultValue?.fieldLabel)
     const[placeholder,setPlaceholder]=useState(defaultValue?.placeholder)
+    const[required,setRequired]=useState(Boolean(defaultValue?.required))
+    useEffect(() => {
+      setLabel(defaultValue?.fieldLabel || '')
+      setPlaceholder(defaultValue?.placeholder || '')
+      setRequired(Boolean(defaultValue?.required))
+    }, [defaultValue?.fieldLabel, defaultValue?.placeholder, defaultValue?.required])
   return (
     <div className='flex'><Popover>
     <PopoverTrigger><Edit/></PopoverTrigger>
@@ -34,10 +42,15 @@ function FieldEdit({defaultValue,onUpdate,deleteField}) {
             />
         </label>
     </div>
+    <div className='my-3 flex items-center gap-2'>
+        <Checkbox id={`required-${defaultValue?.fieldName}`} checked={required} onCheckedChange={(checked)=>setRequired(checked === true)} />
+        <Label htmlFor={`required-${defaultValue?.fieldName}`}>Required question</Label>
+    </div>
     <div>
         <Button size='sm' onClick={()=>onUpdate({
             fieldLabel:label,
-            placeholder:placeholder
+            placeholder:placeholder,
+            required
         })}>
          Update
         </Button>
