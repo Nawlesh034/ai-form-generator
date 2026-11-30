@@ -39,6 +39,27 @@ function parseVoiceCommand(rawCommand) {
 
   match = command.match(/^(?:delete|remove)\s+(?:the\s+)?(?:field\s+)?(.+)$/i)
   if (match) return { type: 'delete-field', target: cleanTarget(match[1]) }
+
+  // Common Hinglish commands, transcribed in Latin script by en-IN speech recognition.
+  match = command.match(/^form\s+(?:ka\s+)?title\s+(?:ko\s+)?(.+?)\s+(?:karo|kar\s+do)$/i)
+  if (match) return { type: 'title', value: match[1].trim() }
+  match = command.match(/^form\s+(?:ka\s+)?(?:description|subheading)\s+(?:ko\s+)?(.+?)\s+(?:karo|kar\s+do)$/i)
+  if (match) return { type: 'subheading', value: match[1].trim() }
+  match = command.match(/^(.+?)\s+(?:ko\s+)?(?:required|mandatory)\s+(?:karo|kar\s+do|bana\s+do)$/i)
+  if (match) return { type: 'required', target: cleanTarget(match[1]), required: true }
+  match = command.match(/^(.+?)\s+(?:ko\s+)?optional\s+(?:karo|kar\s+do|bana\s+do)$/i)
+  if (match) return { type: 'required', target: cleanTarget(match[1]), required: false }
+  match = command.match(/^(?:(required|required\s+wala|optional)\s+)?(?:(text|email|phone|number|date|dropdown|select)\s+)?field\s+(.+?)\s+add\s+karo$/i)
+  if (match) return {
+    type: 'add-field',
+    required: match[1]?.toLowerCase() !== 'optional',
+    fieldType: match[2]?.toLowerCase() || 'text',
+    value: match[3].trim(),
+  }
+  match = command.match(/^(.+?)\s+(?:field\s+)?(?:delete|remove)\s+karo$/i)
+  if (match) return { type: 'delete-field', target: cleanTarget(match[1]) }
+  match = command.match(/^(.+?)\s+ko\s+(.+?)\s+(?:naam\s+)?(?:do|kar\s+do)$/i)
+  if (match) return { type: 'rename-field', target: cleanTarget(match[1]), value: match[2].trim() }
   return null
 }
 
@@ -82,7 +103,7 @@ export default function VoiceFormEditor({ onCommand }) {
 
     const recognition = new SpeechRecognition()
     recognitionRef.current = recognition
-    recognition.lang = navigator.language || 'en-US'
+    recognition.lang = 'en-IN'
     recognition.continuous = true
     recognition.interimResults = true
     recognition.onstart = () => setListening(true)
@@ -165,6 +186,7 @@ export default function VoiceFormEditor({ onCommand }) {
             <li>“Change form title to Student registration”</li>
             <li>“Remove Phone number”</li>
           </ul>
+          <p className="mt-2 text-xs text-slate-500">Hinglish: “Student email ko required karo”, “Form ka title Admission 2026 karo”, or “Required phone field Guardian phone add karo”.</p>
         </div>
 
         <div className="flex flex-wrap gap-2">

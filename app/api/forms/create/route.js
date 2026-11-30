@@ -81,13 +81,16 @@ export async function POST(req) {
 
     const body = await req.json();
     const description = body?.description;
+    const languageInstruction = body?.language === "hinglish"
+      ? " Generate all form text, including the title, description, field labels, placeholders, and select options, in natural Hinglish (Hindi written in Latin script with commonly used English words). Keep fieldName values as concise English identifiers."
+      : "";
     if (!description) {
       return NextResponse.json({ error: "No description provided" }, { status: 400 });
     }
 
     let jsonForm;
     try {
-      jsonForm = await generateFormJson("Description:" + description + PROMPT_TEMPLATE);
+      jsonForm = await generateFormJson("Description:" + description + languageInstruction + PROMPT_TEMPLATE);
     } catch (err) {
       console.error("Form generation error:", err);
       return NextResponse.json({ error: err?.message || "AI generation failed" }, { status: 500 });

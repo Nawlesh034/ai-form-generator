@@ -43,7 +43,7 @@ export default function CreateForm() {
     recognitionRef.current = recognition
     transcriptRef.current = valueRef.current.trim()
     keepListeningRef.current = true
-    recognition.lang = navigator.language || 'en-US'
+    recognition.lang = 'en-IN'
     recognition.continuous = true
     recognition.interimResults = true
     recognition.onstart = () => setListening(true)
@@ -80,22 +80,27 @@ export default function CreateForm() {
         const text = event.results[i][0].transcript
         if (event.results[i].isFinal) {
           transcriptRef.current = `${transcriptRef.current}${transcriptRef.current ? ' ' : ''}${text.trim()}`
-          if (/\b(generate|create|make)\s+(the\s+)?form\s*[.!?]*$/i.test(transcriptRef.current)) shouldGenerate = true
+          if (/(?:\b(generate|create|make)\s+(the\s+)?form|\bform\s+(?:generate|create)\s+karo|\bform\s+bana(?:o|iye)?(?:\s+do)?|\bform\s+taiyaar\s+karo)\s*[.!?]*$/i.test(transcriptRef.current)) shouldGenerate = true
         }
         else interimText += text
       }
       if (shouldGenerate) {
+        const requestedHinglish = /\bhinglish\b/i.test(transcriptRef.current)
         const description = transcriptRef.current
-          .replace(/\b(generate|create|make)\s+(the\s+)?form\b/gi, ' ')
+          .replace(/\b(generate|create|make)\s+(the\s+)?form\b|\bform\s+(?:generate|create)\s+karo\b|\bform\s+bana(?:o|iye)?(?:\s+do)?\b|\bform\s+taiyaar\s+karo\b/gi, ' ')
+          .replace(/\b(?:in|mein|me)\s+hinglish\b|\bhinglish\s+(?:language\s+)?(?:mein|me)\b/gi, ' ')
+          .replace(/\bhinglish\b/gi, ' ')
           .replace(/\s+/g, ' ')
           .trim()
-        transcriptRef.current = description
-        valueRef.current = description
-        setValue(description)
+          .replace(/^(?:ki|toh|okay)\s+/i, '')
+        const finalDescription = description || (requestedHinglish ? 'admission application form' : '')
+        transcriptRef.current = finalDescription
+        valueRef.current = finalDescription
+        setValue(finalDescription)
         keepListeningRef.current = false
         clearTimeout(restartTimerRef.current)
         recognition.stop()
-        createForm(description)
+        createForm(finalDescription, requestedHinglish ? 'hinglish' : undefined)
         return
       }
       const nextValue = `${transcriptRef.current}${interimText ? `${transcriptRef.current ? ' ' : ''}${interimText}` : ''}`
@@ -132,7 +137,7 @@ export default function CreateForm() {
     return () => window.removeEventListener('keydown', handleShortcut)
   })
 
-  const createForm = async (spokenDescription = valueRef.current.trim()) => {
+  const createForm = async (spokenDescription = valueRef.current.trim(), requestedLanguage) => {
     if (!spokenDescription.trim()) {
       toast.error('Tell us what your form should collect first.')
       return
@@ -145,7 +150,7 @@ export default function CreateForm() {
       const response = await fetch('/api/forms/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ description: spokenDescription.trim() }),
+        body: JSON.stringify({ description: spokenDescription.trim(), language: requestedLanguage || (/\bhinglish\b/i.test(spokenDescription) ? 'hinglish' : undefined) }),
       })
       const data = await response.json()
       if (response.status === 403 && data?.error === 'limit_reached') setLimitReached(true)
@@ -200,7 +205,7 @@ export default function CreateForm() {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-semibold text-slate-900">What should your form ask?</p>
-                    <p className="text-xs text-slate-500">Describe your form, then say “generate form” to create it automatically.</p>
+                    <p className="text-xs text-slate-500">Describe your form, then say “generate form” or “Hinglish form generate karo”.</p>
                   </div>
                   <Button type="button" variant={listening ? 'destructive' : 'outline'} onClick={toggleListening} className={`shrink-0 gap-2 rounded-full ${listening ? 'animate-pulse' : ''}`}>
                     {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -219,7 +224,7 @@ export default function CreateForm() {
                   className="resize-none rounded-xl border-slate-200 bg-slate-50/70 focus-visible:bg-white"
                 />
                 <div className="flex min-h-5 items-center gap-2 text-xs text-slate-500" aria-live="polite">
-                  {listening ? <><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /> Listening continuously. Say “generate form” when you are ready.</> : !speechSupported ? 'Voice input is not available in this browser. You can type your description instead.' : 'Your transcript stays editable before you generate.'}
+                  {listening ? <><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /> Listening continuously. Say “generate form” or “Hinglish form generate karo” when you are ready.</> : !speechSupported ? 'Voice input is not available in this browser. You can type your description instead.' : 'Your transcript stays editable before you generate.'}
                 </div>
               </>
             )}

@@ -3,7 +3,7 @@ import { db } from '@/config'
 import { JsonForms } from '@/config/schema'
 import { useUser } from '@clerk/nextjs'
 import { and, eq } from 'drizzle-orm'
-import { ArrowLeft, CheckCircle2, Copy, Share2, SquareArrowOutUpRight } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Copy, Share2, Speaker, SquareArrowOutUpRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import FormUi from '../_components/FormUi'
@@ -26,6 +26,8 @@ function EditForm({params}) {
     const [wasJustPublished, setWasJustPublished] = useState(false)
     const [publicUrl, setPublicUrl] = useState('')
     const [copied, setCopied] = useState(false)
+    const [announcementLanguage, setAnnouncementLanguage] = useState('hinglish')
+    const announcementRef = useRef(false)
 
     useEffect(()=>{
         if (user) {
@@ -183,6 +185,24 @@ function EditForm({params}) {
       toast.error('Could not copy the link. Select and copy it manually.')
     }
   }
+  const announcePublicUrl = () => {
+    if (!publicUrl || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      toast.error('Spoken announcements are not supported in this browser.')
+      return
+    }
+    window.speechSynthesis.cancel()
+    const announcementText = announcementLanguage === 'hinglish'
+      ? `Aapka admission form publish ho gaya hai aur applications receive karne ke liye ready hai. Public link hai: ${publicUrl}`
+      : `Your admission form is published and ready to receive applications. The public link is ${publicUrl}`
+    const announcement = new SpeechSynthesisUtterance(announcementText)
+    announcement.lang = announcementLanguage === 'hinglish' ? 'en-IN' : 'en-US'
+    window.speechSynthesis.speak(announcement)
+  }
+  useEffect(() => {
+    if (!publicUrl || !jsonform?.formTitle || !wasJustPublished || announcementRef.current) return
+    announcementRef.current = true
+    announcePublicUrl()
+  }, [publicUrl, jsonform?.formTitle, wasJustPublished])
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`Applications are now open for ${jsonform?.formTitle || 'our admission form'}: ${publicUrl}`)}`
   return (
     <div className='p-10'>
@@ -219,6 +239,13 @@ function EditForm({params}) {
               <div className='mt-3 flex flex-col gap-2 sm:flex-row'>
                 <input aria-label='Public admission form URL' readOnly value={publicUrl} className='min-w-0 flex-1 rounded-md border border-emerald-200 bg-white px-3 py-2 text-sm text-slate-700' onFocus={(event) => event.target.select()} />
                 <Button type='button' variant='outline' onClick={copyPublicUrl} className='gap-2 border-emerald-300 bg-white'><Copy className='h-4 w-4' />{copied ? 'Copied' : 'Copy link'}</Button>
+                {wasJustPublished && <div className='flex gap-2'>
+                  <select aria-label='Announcement language' value={announcementLanguage} onChange={(event) => setAnnouncementLanguage(event.target.value)} className='h-10 rounded-md border border-emerald-300 bg-white px-2 text-sm text-slate-700'>
+                    <option value='hinglish'>Hinglish</option>
+                    <option value='english'>English</option>
+                  </select>
+                  <Button type='button' variant='outline' onClick={announcePublicUrl} className='gap-2 border-emerald-300 bg-white'><Speaker className='h-4 w-4' />Hear link again</Button>
+                </div>}
                 <a href={whatsappUrl} target='_blank' rel='noreferrer' className='inline-flex h-10 items-center justify-center rounded-md bg-[#25D366] px-4 text-sm font-medium text-white hover:bg-[#1ebe5d]'>Share on WhatsApp</a>
               </div>
             </div>
