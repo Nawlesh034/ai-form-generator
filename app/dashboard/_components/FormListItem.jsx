@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Edit, Share2, Trash } from 'lucide-react'
 import Link from 'next/link'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import ConfirmDeleteDialog from '@/components/ConfirmDeleteDialog'
 import { useUser } from '@clerk/nextjs'
 import { db } from '@/config'
@@ -13,6 +13,14 @@ import { RWebShare } from 'react-web-share'
 
 export default function FormListItem({form,id,refreshData}) {
   const{user}=useUser();
+  const [publicBaseUrl, setPublicBaseUrl] = useState('')
+
+  useEffect(() => {
+    fetch('/api/public-base-url')
+      .then((response) => response.json())
+      .then((data) => setPublicBaseUrl(data.baseUrl || window.location.origin))
+      .catch(() => setPublicBaseUrl(window.location.origin))
+  }, [])
   const onDeleteForm=async()=>{
 
     const result=await db.delete(JsonForms)
@@ -42,7 +50,7 @@ export default function FormListItem({form,id,refreshData}) {
         <RWebShare
         data={{
           text: form?.formSubheading+" ,Build your Form in seconds",
-          url: process.env.NEXT_PUBLIC_BASE_URL+"/aiform/"+id?.id,
+          url: `${publicBaseUrl || (typeof window !== 'undefined' ? window.location.origin : '')}/aiform/${id?.id}`,
           title: form?.formTitle,
         }}
         onClick={() => console.log("shared successfully!")}

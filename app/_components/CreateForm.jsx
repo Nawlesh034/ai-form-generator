@@ -149,7 +149,7 @@ export default function CreateForm() {
       })
       const data = await response.json()
       if (response.status === 403 && data?.error === 'limit_reached') setLimitReached(true)
-      else if (data?.id) router.push(`/edit-form/${data.id}`)
+      else if (data?.id) router.push(`/edit-form/${data.id}?published=1`)
       else toast.error(data?.error || 'Could not create form. Please try again.')
     } catch {
       toast.error('Something went wrong. Please check your connection and try again.')

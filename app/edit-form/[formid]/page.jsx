@@ -3,7 +3,7 @@ import { db } from '@/config'
 import { JsonForms } from '@/config/schema'
 import { useUser } from '@clerk/nextjs'
 import { and, eq } from 'drizzle-orm'
-import { ArrowLeft, Share2, SquareArrowOutUpRight } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Copy, Share2, SquareArrowOutUpRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import FormUi from '../_components/FormUi'
@@ -23,9 +23,13 @@ function EditForm({params}) {
     const router=useRouter()
     const[record,setRecord]=useState([]);
     const[selectedTheme,setSelectedTheme]=useState('light')
+    const [wasJustPublished, setWasJustPublished] = useState(false)
+    const [publicUrl, setPublicUrl] = useState('')
+    const [copied, setCopied] = useState(false)
 
     useEffect(()=>{
         if (user) {
+            setWasJustPublished(new URLSearchParams(window.location.search).get('published') === '1')
             getData();
         }
     },[user])
@@ -39,6 +43,8 @@ function EditForm({params}) {
          return
        }
        setRecord(result[0])
+       const { baseUrl } = await fetch('/api/public-base-url').then((response) => response.json())
+       setPublicUrl(`${baseUrl || window.location.origin}/aiform/${result[0].id}`)
        setSelectedTheme(result[0].theme || 'light')
        const parsedForm = extractJson(result[0].jsonForm)
        jsonformRef.current = parsedForm
@@ -167,6 +173,17 @@ function EditForm({params}) {
     setSelectedTheme(value);
     updateValue(value, 'theme');
   };
+  const copyPublicUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(publicUrl)
+      setCopied(true)
+      toast.success('Application form link copied.')
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      toast.error('Could not copy the link. Select and copy it manually.')
+    }
+  }
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`Applications are now open for ${jsonform?.formTitle || 'our admission form'}: ${publicUrl}`)}`
   return (
     <div className='p-10'>
       <div className='flex justify-between items-center'>
@@ -181,7 +198,7 @@ function EditForm({params}) {
               <RWebShare
         data={{
           text: jsonform?.formSubheading+" ,Build your Form in seconds",
-          url: process.env.NEXT_PUBLIC_BASE_URL+"/aiform/"+record?.id,
+          url: publicUrl,
           title: jsonform?.formTitle,
         }}
         onClick={() => console.log("shared successfully!")}
@@ -193,6 +210,20 @@ function EditForm({params}) {
          
             </div>
             </div>
+        {publicUrl && <section className='mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5' aria-live='polite'>
+          <div className='flex items-start gap-3'>
+            <CheckCircle2 className='mt-0.5 h-6 w-6 shrink-0 text-emerald-700' />
+            <div className='min-w-0 flex-1'>
+              <h2 className='font-semibold text-emerald-950'>{wasJustPublished ? 'Your admission form is published and ready to receive applications.' : 'Your admission form is live and ready to receive applications.'}</h2>
+              <p className='mt-1 text-sm text-emerald-800'>Share this public link with applicants.</p>
+              <div className='mt-3 flex flex-col gap-2 sm:flex-row'>
+                <input aria-label='Public admission form URL' readOnly value={publicUrl} className='min-w-0 flex-1 rounded-md border border-emerald-200 bg-white px-3 py-2 text-sm text-slate-700' onFocus={(event) => event.target.select()} />
+                <Button type='button' variant='outline' onClick={copyPublicUrl} className='gap-2 border-emerald-300 bg-white'><Copy className='h-4 w-4' />{copied ? 'Copied' : 'Copy link'}</Button>
+                <a href={whatsappUrl} target='_blank' rel='noreferrer' className='inline-flex h-10 items-center justify-center rounded-md bg-[#25D366] px-4 text-sm font-medium text-white hover:bg-[#1ebe5d]'>Share on WhatsApp</a>
+              </div>
+            </div>
+          </div>
+        </section>}
         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
           <div className='p-5 border rounded-lg shadow-md'><Controller selectedTheme={handleThemeChange} setSignInEnable={(value)=>{updateValue(value,'enabledSignIn')}}
           
