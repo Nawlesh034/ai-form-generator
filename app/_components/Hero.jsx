@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import React from 'react'
 
-function Hero() {
+function Hero({ clerkConfigured = true }) {
   return (
     <section className="bg-gray-50">
     <div className="mx-auto max-w-screen-xl px-4 py-32 lg:flex lg:h-screen lg:items-center">
@@ -17,7 +17,9 @@ function Hero() {
   
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           
-             <Link className="block w-full rounded bg-primary px-12 py-3 text-sm font-medium text-white shadow hover:bg-gray-700 focus:outline-none focus:ring active:bg-gray-800 sm:w-auto" href={'/dashboard'}> Get Started</Link>
+             {clerkConfigured
+               ? <Link className="block w-full rounded bg-primary px-12 py-3 text-sm font-medium text-white shadow hover:bg-gray-700 focus:outline-none focus:ring active:bg-gray-800 sm:w-auto" href={'/dashboard'}> Get Started</Link>
+               : <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">The app is running. Add Clerk keys to enable account sign in and form creation.</p>}
            
          
   

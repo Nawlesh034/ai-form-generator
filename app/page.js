@@ -3,9 +3,10 @@ import Image from "next/image";
 import Hero from "./_components/Hero";
 
 export default function Home() {
+  const clerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
   return (
   <div>
- <Hero/>
+ <Hero clerkConfigured={clerkConfigured}/>
   </div>
   );
 }

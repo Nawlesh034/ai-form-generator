@@ -10,8 +10,14 @@ import React from 'react'
 import BackButton from './BackButton'
 
 
-function Header() {
+function AuthenticatedActions() {
   const {isSignedIn}=useUser();
+  return isSignedIn
+    ? <div className='flex items-center gap-5'><Link href={'/dashboard'}><Button variant='outline'>Dashboard</Button></Link><UserButton/></div>
+    : <SignInButton><Button>Get Started</Button></SignInButton>
+}
+
+function Header({ clerkConfigured = true }) {
   const path=usePathname();
   return (!path.includes('aiform')&&(
     <div className="p-3 px-5 border-b border-base-300 bg-base-100 shadow-sm">
@@ -21,7 +27,9 @@ function Header() {
               {path !== "/" && <BackButton />}
           {/* <ThemeToggle/> */}
       
-        {isSignedIn?<div className='flex items-center gap-5'><Link href={'/dashboard'}><Button variant='outline' >Dashboard</Button></Link><UserButton/></div>:<SignInButton><Button>Get Started</Button></SignInButton>}
+        {clerkConfigured
+          ? <AuthenticatedActions />
+          : <span className='text-sm text-slate-500'>Add Clerk keys to enable sign in</span>}
         </div>
         
         </div></div>
