@@ -1,8 +1,6 @@
 "use client"
-import { db } from '@/config'
-import { JsonForms } from '@/config/schema'
+import { getMyForms } from '@/app/_actions/forms'
 import { useUser } from '@clerk/nextjs'
-import { eq ,desc} from 'drizzle-orm'
 import React, { useEffect, useState } from 'react'
 import FormListResponse from './_components/FormListResponse'
 import { extractJson } from '@/lib/utils'
@@ -15,9 +13,7 @@ function Responses() {
 
         const getFormList = async () => {
             try {
-                const result = await db.select().from(JsonForms)
-                    .where(eq(JsonForms.CreatedBy, user?.primaryEmailAddress?.emailAddress))
-                    .orderBy(desc(JsonForms.id));
+                const result = await getMyForms();
     
                 const cleanedForms = result.map(form => {
                     const parsedJson = extractJson(form.jsonForm);

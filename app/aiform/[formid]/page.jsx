@@ -1,8 +1,6 @@
 "use client"
 import FormUi from '@/app/edit-form/_components/FormUi'
-import { db } from '@/config'
-import { JsonForms } from '@/config/schema'
-import { eq } from 'drizzle-orm'
+import { getPublicForm } from '@/app/_actions/forms'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
@@ -16,10 +14,14 @@ function LiveAiForm({params}) {
        params && getFormData();
     },[])
     const getFormData=async()=>{
-        const result=await db.select().from(JsonForms)
-        .where(eq(JsonForms.id,Number(params?.formid)))
-        setRecord(result[0]);
-        setJsonForm(extractJson(result[0].jsonForm))
+        try {
+            const form=await getPublicForm(params?.formid)
+            if(!form) return
+            setRecord(form);
+            setJsonForm(extractJson(form.jsonForm))
+        } catch (error) {
+            console.error('Error loading form:', error)
+        }
     }
   return (
     <div className='p-10 flex justify-center items-center  h-screen text-black'><FormUi 

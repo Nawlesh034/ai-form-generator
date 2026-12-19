@@ -1,9 +1,7 @@
 "use client"
 import { Progress } from '@/components/ui/progress';
-import { db } from '@/config';
-import { JsonForms } from '@/config/schema';
+import { getMyForms } from '@/app/_actions/forms';
 import { useUser } from '@clerk/nextjs';
-import { desc, eq } from 'drizzle-orm';
 import { BarChart2, LibraryBig, MessageSquareQuote, Plus } from 'lucide-react'
 import Link from 'next/link';
 import { usePathname } from 'next/navigation'
@@ -50,9 +48,7 @@ export default function SideNav({ onNavigate,onClose }) {
 
     const getFormList = async () => {
         try {
-            const result = await db.select().from(JsonForms)
-                .where(eq(JsonForms.CreatedBy, user?.primaryEmailAddress?.emailAddress))
-                .orderBy(desc(JsonForms.id));
+            const result = await getMyForms();
 
             const perc=(result.length/limit)*100;
             setPercentage(perc)

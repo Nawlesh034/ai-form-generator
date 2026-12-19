@@ -7,7 +7,7 @@ export default defineConfig({
   schema: "./config/schema.js",
   out: "./drizzle",
   dbCredentials: {
-    url: process.env.NEXT_PUBLIC_DRIZZLE_DATABASE_URL,
+    url: process.env.DRIZZLE_DATABASE_URL,
   }
 });
 

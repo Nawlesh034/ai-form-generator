@@ -1,8 +1,6 @@
 "use client"
 import { useState, useEffect } from 'react';
-import { db } from '@/config';
-import { userResponse } from '@/config/schema';
-import { eq } from 'drizzle-orm';
+import { getFormResponses } from '@/app/_actions/forms';
 
 /**
  * Custom hook to manage form responses
@@ -25,8 +23,7 @@ export const useFormResponses = (formId) => {
             setLoading(true);
             setError(null);
             
-            const result = await db.select().from(userResponse)
-                .where(eq(userResponse.refForm, formId));
+            const result = await getFormResponses(formId);
             
             // Parse JSON responses and filter out invalid ones
             const validResponses = result
@@ -92,8 +89,7 @@ export const useResponseCount = (formId) => {
             setLoading(true);
             setError(null);
             
-            const result = await db.select().from(userResponse)
-                .where(eq(userResponse.refForm, formId));
+            const result = await getFormResponses(formId);
             
             setResponseCount(result.length);
         } catch (error) {

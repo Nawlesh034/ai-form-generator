@@ -1,8 +1,6 @@
 "use client"
-import { db } from '@/config'
-import { JsonForms } from '@/config/schema'
+import { getMyForm, updateMyForm } from '@/app/_actions/forms'
 import { useUser } from '@clerk/nextjs'
-import { and, eq } from 'drizzle-orm'
 import { ArrowLeft, CheckCircle2, Copy, Share2, Speaker, SquareArrowOutUpRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
@@ -37,8 +35,13 @@ function EditForm({params}) {
     },[user])
 
     const getData=async()=>{
-        const result=await db.select().from(JsonForms)
-        .where(and(eq(JsonForms.id, params?.formid),eq(JsonForms.CreatedBy, user?.primaryEmailAddress.emailAddress)))
+        let form=null
+        try {
+          form=await getMyForm(params?.formid)
+        } catch (error) {
+          console.error('Could not load form:', error)
+        }
+        const result=form ? [form] : []
 
        if (!result?.[0]) {
          toast.error('Form not found.')
@@ -57,10 +60,8 @@ function EditForm({params}) {
     jsonformRef.current = nextForm
     setJsonForm(nextForm)
     try {
-      await db.update(JsonForms)
-        .set({ jsonForm: JSON.stringify(nextForm) })
-        .where(and(eq(JsonForms.id, record.id), eq(JsonForms.CreatedBy, user.primaryEmailAddress.emailAddress)))
-        .returning({ id: JsonForms.id })
+      const saved = await updateMyForm(record.id, { jsonForm: JSON.stringify(nextForm) })
+      if (!saved) throw new Error('Form not found')
       toast.success(message)
       return true
     } catch (error) {
@@ -162,12 +163,13 @@ function EditForm({params}) {
     return 'I did not recognize that edit command.'
   }
   const updateValue=async(value,columnName)=>{
-    const result=await db.update(JsonForms)
-    .set({
-      [columnName]:value
-    }).where(and(eq(JsonForms.id,record.id),eq(JsonForms.CreatedBy,user?.primaryEmailAddress?.emailAddress)))
-    .returning({id:JsonForms.id})
-    toast('Updated!!!')
+    try {
+      await updateMyForm(record.id, { [columnName]: value })
+      toast('Updated!!!')
+    } catch (error) {
+      console.error('Could not update form:', error)
+      toast.error('Could not save this change. Please try again.')
+    }
 
 
   }

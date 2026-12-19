@@ -7,11 +7,8 @@ import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Checkbox } from '@/components/ui/checkbox'
 import FieldEdit from './FieldEdit'
-import { JsonForms, userResponse } from '@/config/schema'
-import { db } from '@/config'
-import moment from 'moment'
+import { submitFormResponse } from '@/app/_actions/forms'
 import { toast } from 'sonner'
-import { eq } from 'drizzle-orm'
 import { SignInButton, useUser } from '@clerk/nextjs'
 import { Button } from '@/components/ui/button'
 
@@ -63,18 +60,16 @@ function FormUi({ jsonform, selectedTheme, onFieldUpdate, deleteField, editable 
     }
 
     try {
-      const formExists = await db.select().from(JsonForms).where(eq(JsonForms.id, Number(formId)))
-      if (!formExists?.length) {
+      const result = await submitFormResponse(formId, formData)
+      if (result?.error === 'not_found') {
         toast.error('This form is no longer available.')
         return
       }
-
-      const result = await db.insert(userResponse).values({
-        jsonResponse: JSON.stringify(formData),
-        CreatedAt: moment().format('DD/MM/yyyy'),
-        refForm: Number(formId),
-      })
-      if (result) {
+      if (result?.error === 'sign_in_required') {
+        toast.error('Please sign in to submit this form.')
+        return
+      }
+      if (result?.ok) {
         formRef.current?.reset()
         setFormData({})
         toast.success('Response submitted successfully!')

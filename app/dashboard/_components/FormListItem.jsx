@@ -3,16 +3,12 @@ import { Edit, Share2, Trash } from 'lucide-react'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 import ConfirmDeleteDialog from '@/components/ConfirmDeleteDialog'
-import { useUser } from '@clerk/nextjs'
-import { db } from '@/config'
-import { JsonForms } from '@/config/schema'
-import { and, eq } from 'drizzle-orm'
+import { deleteMyForm } from '@/app/_actions/forms'
 import { toast } from 'sonner'
 import { RWebShare } from 'react-web-share'
 
 
 export default function FormListItem({form,id,refreshData}) {
-  const{user}=useUser();
   const [publicBaseUrl, setPublicBaseUrl] = useState('')
 
   useEffect(() => {
@@ -23,12 +19,17 @@ export default function FormListItem({form,id,refreshData}) {
   }, [])
   const onDeleteForm=async()=>{
 
-    const result=await db.delete(JsonForms)
-    .where(and(eq(JsonForms.id,id.id),eq(JsonForms.CreatedBy,user?.primaryEmailAddress?.emailAddress)))
-
-    if(result){
-      toast("Form Deleted!!!")
-      refreshData()
+    try {
+      const deleted=await deleteMyForm(id.id)
+      if(deleted){
+        toast("Form Deleted!!!")
+        refreshData()
+      } else {
+        toast.error("Form not found.")
+      }
+    } catch (error) {
+      console.error('Could not delete form:', error)
+      toast.error("Could not delete form. Please try again.")
     }
 
   }

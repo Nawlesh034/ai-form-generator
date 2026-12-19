@@ -1,10 +1,8 @@
 // app/dashboard/analytics/page.jsx
 "use client"
-import { db } from '@/config'
-import { JsonForms, userResponse } from '@/config/schema'
+import { getMyFormResponseCounts } from '@/app/_actions/forms'
 import { extractJson } from '@/lib/utils'
 import { useUser } from '@clerk/nextjs'
-import { eq, inArray } from 'drizzle-orm'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 
@@ -19,13 +17,7 @@ function Analytics() {
       setLoading(true)
       setError(null)
 
-      const email = user?.primaryEmailAddress?.emailAddress
-      const formRows = await db.select().from(JsonForms).where(eq(JsonForms.CreatedBy, email))
-
-      const formIds = formRows.map((f) => f.id)
-      const responseRows = formIds.length
-        ? await db.select().from(userResponse).where(inArray(userResponse.refForm, formIds))
-        : []
+      const { forms: formRows, responses: responseRows } = await getMyFormResponseCounts()
 
       const countByFormId = new Map()
       responseRows.forEach((r) => {

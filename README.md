@@ -19,7 +19,7 @@ Stop the app with `Ctrl+C`, or run `docker compose down` in another terminal.
 Copy `.env.example` to `.env.local` for local development, or to `.env` for Docker Compose, then replace the placeholders for the services you want to use. Compose forwards these values when present; if `.env` is absent, the landing page still runs:
 
 - Clerk: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`
-- Neon/Postgres: `NEXT_PUBLIC_DRIZZLE_DATABASE_URL`
+- Neon/Postgres: `DRIZZLE_DATABASE_URL`
 - Google Gemini: `GEMINI_API_KEY`
 - Stripe billing: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
 - Public URL override: `NEXT_PUBLIC_BASE_URL`
