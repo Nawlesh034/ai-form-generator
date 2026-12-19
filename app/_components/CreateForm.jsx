@@ -137,7 +137,8 @@ export default function CreateForm() {
     return () => window.removeEventListener('keydown', handleShortcut)
   })
 
-  const createForm = async (spokenDescription = valueRef.current.trim(), requestedLanguage) => {
+  const createForm = async (spokenDescription, requestedLanguage) => {
+    if (typeof spokenDescription !== 'string') spokenDescription = valueRef.current
     if (!spokenDescription.trim()) {
       toast.error('Tell us what your form should collect first.')
       return
@@ -152,7 +153,9 @@ export default function CreateForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ description: spokenDescription.trim(), language: requestedLanguage || (/\bhinglish\b/i.test(spokenDescription) ? 'hinglish' : undefined) }),
       })
-      const data = await response.json()
+      const data = await response.json().catch(() => ({
+        error: response.status === 504 ? 'Form generation took too long. Please try again.' : 'Could not create form. Please try again.',
+      }))
       if (response.status === 403 && data?.error === 'limit_reached') setLimitReached(true)
       else if (data?.id) router.push(`/edit-form/${data.id}?published=1`)
       else toast.error(data?.error || 'Could not create form. Please try again.')
@@ -230,7 +233,7 @@ export default function CreateForm() {
             )}
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
               <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              {!limitReached && <Button onClick={createForm} disabled={loading || !value.trim()} className="gap-2 bg-indigo-600 hover:bg-indigo-700">
+              {!limitReached && <Button onClick={() => createForm()} disabled={loading || !value.trim()} className="gap-2 bg-indigo-600 hover:bg-indigo-700">
                 {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating…</> : <><Sparkles className="h-4 w-4" /> Generate form</>}
               </Button>}
             </div>

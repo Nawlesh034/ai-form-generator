@@ -57,6 +57,9 @@ const PROMPT_TEMPLATE = `Please provide a form in JSON format based on the follo
 
 Please ensure the output follows the above structure exactly to maintain consistency in the form fields.`;
 
+// AI generation can take longer than Vercel's default function timeout.
+export const maxDuration = 60;
+
 export async function POST(req) {
   const { userId } = auth();
   if (!userId) {
